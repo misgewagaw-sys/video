@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Admin Dashboard</h1>
+        <div style="display: flex; gap: 10px;">
+            <button id="logout-btn" onclick="adminLogout()">Logout</button>
+        </div>
+    </header>
+
+    <section>
+        <h2>Customer Orders</h2>
+        <table id="ordersTable" border="1" cellpadding="8">
+            <tr>
+                <th>Customer Email</th>
+                <th>Food Items</th>
+                <th>Total</th>
+                <th>Date</th>
+                <th>Action</th>
+            </tr>
+        </table>
+    </section>
+
+    <section>
+        <h2>Payment Information</h2>
+        <table id="paymentsTable" border="1" cellpadding="8">
+            <tr>
+                <th>Customer Email</th>
+                <th>Payment Method</th>
+                <th>Payment Details</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Action</th>
+            </tr>
+        </table>
+    </section>
+
+    <script>
+        /* 🔐 Protect admin page */
+        if (localStorage.getItem("adminLoggedIn") !== "true") {
+            alert("Admin login required");
+            window.location.href = "admin.html";
+        }
+
+        const ordersTable = document.getElementById("ordersTable");
+        const paymentsTable = document.getElementById("paymentsTable");
+
+        /* 📦 Load orders */
+        function loadOrders() {
+            const orders = JSON.parse(localStorage.getItem("orders")) || {};
+
+            // Clear table except header
+            ordersTable.innerHTML = `
+        <tr>
+            <th>Customer Email</th>
+            <th>Food Items</th>
+            <th>Total</th>
+            <th>Date</th>
+            <th>Action</th>
+        </tr>
+    `;
+
+            for (let email in orders) {
+                let orderData = orders[email];
+
+                // Handle both old format (array) and new format (object with items and timestamp)
+                let orderItems, orderDisplayDate, orderTotal;
+
+                if (Array.isArray(orderData)) {
+                    // Old format: orderData is an array of items
+                    orderItems = orderData;
+                    orderDisplayDate = "Date not recorded (old order)"; // Fixed fallback for old orders
+                    orderTotal = orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+                } else {
+                    // New format: orderData is an object with items, timestamp, displayDate, total
+                    orderItems = orderData.items || [];
+                    orderDisplayDate = orderData.displayDate || "Date not recorded";
+                    orderTotal = orderData.total || orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+                }
+
+                let itemsText = orderItems
+                    .map(i => `${i.name} (x${i.quantity})`)
+                    .join(", ");
+
+                let row = ordersTable.insertRow();
+                row.insertCell(0).innerText = email;
+                row.insertCell(1).innerText = itemsText || "No items";
+                row.insertCell(2).innerText = orderTotal + " Birr";
+                row.insertCell(3).innerText = orderDisplayDate;
+
+                let actionCell = row.insertCell(4);
+                actionCell.innerHTML = `
+            <button onclick="deleteOrder('${email}')">Delete</button>
+        `;
+            }
+        }
+
+        /* ❌ Delete order and associated payment */
+        function deleteOrder(email) {
+            if (confirm("Are you sure you want to delete this order and associated payment?")) {
+                // Delete from orders
+                let orders = JSON.parse(localStorage.getItem("orders")) || {};
+                delete orders[email];
+                localStorage.setItem("orders", JSON.stringify(orders));
+
+                // Delete from payments
+                let payments = JSON.parse(localStorage.getItem("payments")) || {};
+                delete payments[email];
+                localStorage.setItem("payments", JSON.stringify(payments));
+
+                // Reload both tables
+                loadOrders();
+                loadPayments();
+            }
+        }
+
+        /* 💳 Load payments */
+        function loadPayments() {
+            const payments = JSON.parse(localStorage.getItem("payments")) || {};
+            const orders = JSON.parse(localStorage.getItem("orders")) || {};
+
+            // Clear table except header
+            paymentsTable.innerHTML = `
+        <tr>
+            <th>Customer Email</th>
+            <th>Payment Method</th>
+            <th>Payment Details</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Action</th>
+        </tr>
+    `;
+
+            // Debug: Show number of payments found (can be removed later)
+
+            for (let email in payments) {
+                let payment = payments[email];
+
+                // Handle both old format and new format with timestamp
+                let paymentDisplayDate = payment.displayDate || "Date not recorded";
+                let paymentTotal = payment.total || "N/A";
+
+                // If total is still N/A, calculate from order data
+                if (paymentTotal === "N/A" || !paymentTotal) {
+                    if (orders[email]) {
+                        let orderData = orders[email];
+                        let orderItems = Array.isArray(orderData) ? orderData : orderData.items || [];
+                        paymentTotal = orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0) + " Birr";
+                    } else {
+                        paymentTotal = "N/A";
+                    }
+                } else {
+                    paymentTotal = paymentTotal + " Birr";
+                }
+
+                let paymentDetails = "";
+                let status = "Completed";
+
+                switch (payment.method) {
+                    case 'card':
+                        paymentDetails = `Card ending in ${payment.cardNumber || '****'} (${payment.cardHolder || 'N/A'})`;
+                        break;
+                    case 'mobile':
+                        paymentDetails = `${payment.bank || 'N/A'} - ${payment.phone || 'N/A'}`;
+                        break;
+                    case 'cash':
+                        paymentDetails = `Cash on Delivery - ${payment.address || 'N/A'}`;
+                        status = payment.status || "Pending Delivery";
+                        break;
+                    default:
+                        paymentDetails = "Unknown payment method";
+                        break;
+                }
+
+                let row = paymentsTable.insertRow();
+                row.insertCell(0).innerText = email;
+                row.insertCell(1).innerText = (payment.method || 'unknown').toUpperCase();
+                row.insertCell(2).innerText = paymentDetails;
+                row.insertCell(3).innerText = paymentTotal;
+                row.insertCell(4).innerText = status;
+                row.insertCell(5).innerText = paymentDisplayDate;
+
+                let actionCell = row.insertCell(6);
+                if (payment.method === 'cash' && status === "Pending Delivery") {
+                    actionCell.innerHTML = `
+                <button onclick="markAsDelivered('${email}')">Mark Delivered</button>
+            `;
+                } else if (payment.method === 'cash' && status === "Delivered") {
+                    actionCell.innerHTML = "✅ Delivered";
+                } else {
+                    actionCell.innerHTML = "✅ Paid";
+                }
+            }
+
+            // If no payments found, show a message
+            if (Object.keys(payments).length === 0) {
+                let row = paymentsTable.insertRow();
+                let cell = row.insertCell(0);
+                cell.colSpan = 7;
+                cell.innerHTML = "<em style='color: #666;'>No payment records found</em>";
+                cell.style.textAlign = "center";
+                cell.style.padding = "20px";
+            }
+        }
+
+        /* 📦 Mark cash payment as delivered */
+        function markAsDelivered(email) {
+            if (confirm("Mark this cash payment as delivered?")) {
+                let payments = JSON.parse(localStorage.getItem("payments")) || {};
+                if (payments[email]) {
+                    payments[email].status = "Delivered";
+                    localStorage.setItem("payments", JSON.stringify(payments));
+                    loadPayments();
+                    alert("Payment marked as delivered!");
+                }
+            }
+        }
+
+        /* 🚪 Logout */
+        function adminLogout() {
+            localStorage.removeItem("adminLoggedIn");
+            window.location.href = "admin.html";
+        }
+
+        /* ▶ Load on page open */
+        loadOrders();
+        loadPayments();
+    </script>
+
+</body>
+
+</html>

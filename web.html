@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Restaurant</title>
+    <link rel="stylesheet" href="web.css">
+</head>
+<body>
+
+    <div class="container">
+    <h2>Customer Login</h2>
+<form onsubmit="return loginCustomer()">
+        <label>Email</label>
+        <input type="text" id="email" placeholder="Enter email"><br><br>
+
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter password"><br><br>
+
+        <button type="submit">Login</button>
+    </form>
+</div><br><br>
+
+
+    <header>
+    <h1>Welcome to Local Restaurant</h1>
+    <p>Fresh Food • Best Taste • Local Style</p>
+    
+</header>
+
+<nav>
+    <a href="#home">Home</a>
+    <a href="#menu">Menu</a>
+    <a href="#order">Order</a>
+    <a href="#contact">Contact</a>
+</nav>
+
+<section id="home">
+    <h2>About Us</h2>
+    <p>
+        Our local restaurant offers delicious and fresh food with affordable prices.
+        We serve traditional and modern dishes for our community.
+    </p>
+</section>
+
+<section id="menu">
+    <h2>Our Menu</h2>
+
+    <div class="menu-item">
+        <h3>Injera with Doro Wot</h3>
+        <p>Price: 250 Birr</p>
+    <button onclick="orderFood('Injera with Doro Wot')">Order Now</button>
+    </div>
+
+    <div class="menu-item">
+        <h3>Rice with Chicken</h3>
+        <p>Price: 200 Birr</p>
+    <button onclick="orderFood('Rice with Chicken')">Order Now</button>
+    </div>
+
+    <div class="menu-item">
+        <h3>Pasta</h3>
+        <p>Price: 150 Birr</p>
+    <button onclick="orderFood('Pasta')">Order Now</button>
+    </div>
+</section>
+<!--
+<section id="order">
+    <h2>Place an Order</h2>
+    <form onsubmit="return validateForm()">
+        <label>Name:</label><br>
+        <input type="text" id="name" required><br><br>
+
+        <label>Food Item:</label><br>
+        <select id="food item" onchange="calculateTotal()">
+            <option value="0"> Select Food Item</option>
+            <option value="250">Injera with Doro Wot (250 Birr)</option>
+            <option value="200">Rice with Chicken (200 Birr)</option>
+            <option value="150">Pasta (150 Birr)</option>
+        </select><br><br>
+
+        <label>Quantity:</label><br>
+        <input type="number" min="1" value="1" id="quantity" oninput="calculateTotal()" required><br><br>
+        <label>Total Price (Birr):</label><br>
+        <input type="text" id="total" readonly><br><br>
+ <button type="submit">Submit Order</button><br><br>
+        <button type="reset">Reset</button>
+    </form>
+</section> -->
+
+<section>
+   <h2>Order Multiple Food Items</h2>
+
+<form onsubmit="return submitOrder()">
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Food Item</th>
+            <th>Price (Birr)</th>
+            <th>Quantity</th>
+        </tr>
+
+        <tr>
+            <td>Injera with Doro Wot</td>
+            <td>250</td>
+            <td>
+                <input type="number" min="0" value="0"
+                data-price="250" oninput="calculateTotal()">
+            </td>
+        </tr>
+
+        <tr>
+            <td>Rice with Chicken</td>
+            <td>200</td>
+            <td>
+                <input type="number" min="0" value="0"
+                data-price="200" oninput="calculateTotal()">
+            </td>
+        </tr>
+
+        <tr>
+            <td>Pasta</td>
+            <td>150</td>
+            <td>
+                <input type="number" min="0" value="0"
+                data-price="150" oninput="calculateTotal()">
+            </td>
+        </tr>
+    </table>
+
+    <br>
+    <strong>Total Amount: </strong>
+    <input type="text" id="total" readonly><br><br>
+    <button type="submit">Submit Order</button><br><br>
+        <button type="reset">Reset</button>
+</form>
+
+</section>
+
+<section id="contact">
+    <h2 style="color: blue;">Contact Us</h2>
+    <p>📍 Address: Bahir dar, Ethiopia</p>
+    <p>📞 Phone: +251 949973255</p>
+    <p>📧 Email: mwagaw12@gmail.com</p>
+</section>
+
+<footer>
+    <p>&copy; 2025 Local Restaurant. All rights reserved.</p>
+</footer>
+<script src="web3.js"></script>    
+</body>
+</html>
